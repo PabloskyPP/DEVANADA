@@ -18,7 +18,7 @@
 /* ------------------------------------------------------------
    1. ARRAYS DE IMÁGENES — EDITA AQUÍ PARA AÑADIR/QUITAR ARCHIVOS
    ------------------------------------------------------------
-   Solo hace falta escribir el nombre del archivo .webp: cada
+   Escribe el nombre y la extensión real del archivo: cada
    imagen debe colocarse físicamente en la misma carpeta que el
    index.html que la muestra (no hace falta indicar la ruta de
    carpeta, el navegador ya está en esa carpeta).
@@ -115,7 +115,7 @@ const CARICATURAS = [
 
 /**
  * Crea un <img> con los atributos comunes del sitio
- * (carga diferida obligatoria en todas las imágenes).
+ * (carga diferida para las imágenes de las galerías).
  * @param {string} src   - nombre de archivo (ruta relativa a la página actual)
  * @param {string} alt   - texto alternativo descriptivo
  * @returns {HTMLImageElement}
@@ -125,6 +125,7 @@ function createLazyImage(src, alt) {
   img.src = src;
   img.alt = alt;
   img.loading = 'lazy';
+  img.decoding = 'async';
   return img;
 }
 
@@ -143,8 +144,7 @@ function initStickersGallery() {
   STICKERS.forEach((file, index) => {
     const img = createLazyImage(file, `Pegatina ${index + 1} de Devanada`);
 
-    img.style.cursor = 'pointer';
-    img.addEventListener('click', () => openFanzineModal(img));
+    makeExpandable(img);
 
     fragment.appendChild(img);
   });
@@ -178,8 +178,7 @@ function initFanzinesGallery() {
     badge.className = 'fanzine-page__badge';
     badge.textContent = `${pageNumber}/${total}`;
 
-    img.style.cursor = 'pointer';
-    img.addEventListener('click', () => openFanzineModal(img));
+    makeExpandable(img);
 
     figure.appendChild(img);
     figure.appendChild(badge);
@@ -190,46 +189,49 @@ function initFanzinesGallery() {
 }
 
 
-/**
- * Abre un modal expandido al clicar en una página del fanzine
- * @param {HTMLImageElement} img - la imagen clickeada
- */
-function openFanzineModal(img) {
-  const modal = document.createElement('div');
-  modal.className = 'fanzine-modal';
-  modal.style.cssText = `
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    cursor: pointer;
-  `;
+function makeExpandable(img) {
+  img.tabIndex = 0;
+  img.setAttribute('role', 'button');
+  img.setAttribute('aria-label', `Ampliar ${img.alt}`);
+  img.addEventListener('click', () => openGalleryModal(img));
+  img.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openGalleryModal(img);
+    }
+  });
+}
+
+function openGalleryModal(img) {
+  const modal = document.createElement('dialog');
+  modal.className = 'gallery-modal';
+  modal.setAttribute('aria-label', img.alt);
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.textContent = 'Cerrar';
+  closeButton.addEventListener('click', () => modal.close());
 
   const expandedImg = document.createElement('img');
   expandedImg.src = img.src;
   expandedImg.alt = img.alt;
-  expandedImg.style.cssText = `
-    max-width: 90vw;
-    max-height: 90vh;
-    object-fit: contain;
-  `;
 
-  modal.appendChild(expandedImg);
-  document.body.appendChild(modal);
-
-  modal.addEventListener('click', () => {
+  modal.append(closeButton, expandedImg);
+  modal.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      modal.close();
+    }
+  });
+  modal.addEventListener('click', (event) => {
+    if (event.target === modal) modal.close();
+  });
+  modal.addEventListener('close', () => {
     modal.remove();
+    img.focus();
   });
-
-  expandedImg.addEventListener('click', (e) => {
-    e.stopPropagation();
-  });
+  document.body.appendChild(modal);
+  modal.showModal();
 }
 
 
@@ -258,8 +260,7 @@ function initPrintsGallery() {
     badge.className = 'print__badge';
     badge.textContent = `${pageNumber}/${total}`;
 
-    img.style.cursor = 'pointer';
-    img.addEventListener('click', () => openPrintModal(img));
+    makeExpandable(img);
 
     figure.appendChild(img);
     figure.appendChild(badge);
@@ -269,48 +270,6 @@ function initPrintsGallery() {
   grid.appendChild(fragment);
 }
 
-
-/**
- * Abre un modal expandido al clicar en una página del fanzine
- * @param {HTMLImageElement} img - la imagen clickeada
- */
-function openPrintModal(img) {
-  const modal = document.createElement('div');
-  modal.className = 'print-modal';
-  modal.style.cssText = `
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    cursor: pointer;
-  `;
-
-  const expandedImg = document.createElement('img');
-  expandedImg.src = img.src;
-  expandedImg.alt = img.alt;
-  expandedImg.style.cssText = `
-    max-width: 90vw;
-    max-height: 90vh;
-    object-fit: contain;
-  `;
-
-  modal.appendChild(expandedImg);
-  document.body.appendChild(modal);
-
-  modal.addEventListener('click', () => {
-    modal.remove();
-  });
-
-  expandedImg.addEventListener('click', (e) => {
-    e.stopPropagation();
-  });
-}
 
 /* ------------------------------------------------------------
    6. CARICATURAS DIGITALES (otras-actividades)
