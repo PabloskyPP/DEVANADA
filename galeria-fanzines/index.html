@@ -18,12 +18,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </head>
 <body>
 
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
   <!-- Cabecera fija: en index.html solo muestra el logo centrado -->
   <header class="site-header">
     <a href="../index.html" class="btn-back">← Volver a la página principal</a>
     <div class="header-brand">
     </div>
-    <img src="DEVANADA.png" alt="Devanada" class="logo" loading="lazy">
+    <img src="DEVANADA.png" alt="Devanada" class="logo" fetchpriority="high">
   </header>
 
   
@@ -34,14 +36,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       Tu navegador no soporta la reproducción de vídeo.
     </video>
     
-    <div class="header-container" style="display: flex; align-items: center; justify-content: center; gap: 40px;">
-      <h2 class="section-title">Historietas-Fanzines</h1>
+    <div class="header-container">
+      <h2 class="section-title">Historietas-Fanzines</h2>
         
-        <!-- Yellow circle with price info and shadow -->
-        <div class="price-circle" style="width: 180px; height: 180px; background-color: #FFD700; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); flex-shrink: 0; border: 3px solid black;">
-          <p style="font-weight: bold; font-size: 16px; text-align: center; margin: 0;">
+        <div class="price-circle">
+          <p>
             1 fanzine x 5 euros<br>
-            2 x 8 euros
+            2 x 8 euros<br>
             3 x 10 euros
           </p>
         </div>

@@ -3,6 +3,8 @@
 Sitio estático (HTML + CSS + JS, sin frameworks ni librerías externas),
 listo para publicarse en GitHub Pages.
 
+El sitio incluye etiquetas externas de Google Tag Manager y Meta Pixel.
+
 ## Estructura
 
 ```
@@ -17,6 +19,9 @@ listo para publicarse en GitHub Pages.
 │
 ├── galeria-fanzines/
 │   └── index.html               → galería de fanzines
+│
+├── galeria-prints/
+│   └── index.html               → galería de impresiones
 │
 └── otras-actividades/
     └── index.html               → caricaturas, tablón colaborativo, etc.
@@ -34,10 +39,11 @@ que lo usa**:
 
 | Carpeta | Archivos que debes añadir |
 |---|---|
-| `/` (raíz) | `DEVANADA.webp`, `sticker_aglutinado.webp`, `sticker_expandido.webp`, `fanzine_aglutinado.webp`, `fanzine_expandido.webp`, `pizarra.webp` |
-| `/galeria-stickers/` | `sticker01.webp`, `sticker02.webp`, … (uno por pegatina) |
-| `/galeria-fanzines/` | `sonic.mp4` + `fanzine01.webp` … `fanzine20.webp` |
-| `/otras-actividades/` | `caricatura01.webp` … `caricatura05.webp`, `tablon.webp` |
+| `/` (raíz) | `DEVANADA.png`, las imágenes de portada de pegatinas, fanzines, impresiones y pizarra |
+| `/galeria-stickers/` | `DEVANADA.png` y las imágenes enumeradas en `STICKERS` |
+| `/galeria-fanzines/` | `DEVANADA.png`, `sonic.mp4` y las imágenes enumeradas en `FANZINE_PAGES` |
+| `/galeria-prints/` | `DEVANADA.png` y las imágenes enumeradas en `PRINTS` |
+| `/otras-actividades/` | `DEVANADA.png`, las imágenes enumeradas en `CARICATURAS` y `tablon.png` |
 
 ## Cómo añadir o quitar imágenes
 
@@ -45,15 +51,20 @@ No toques el HTML. Abre `script.js` y edita el array correspondiente:
 
 ```js
 const STICKERS = [
-  'sticker01.webp',
-  'sticker02.webp',
+  'sticker01.png',
+  'sticker02.png',
   // añade o borra líneas aquí
 ];
 ```
 
 Lo mismo aplica a `FANZINE_PAGES` (el distintivo "n/total" se
 recalcula solo según el número de elementos del array) y a
-`CARICATURAS`.
+`PRINTS` y `CARICATURAS`. Respeta el nombre y la extensión reales de cada archivo.
+
+Las imágenes de las galerías se cargan de forma diferida y se decodifican
+de forma asíncrona; el vídeo solo precarga metadatos. Algunas imágenes
+originales son grandes: optimizarlas conservando una calidad adecuada
+puede reducir considerablemente la descarga de las galerías.
 
 ## Cómo funciona el "hover" de Pegatinas y Fanzines en el index
 
